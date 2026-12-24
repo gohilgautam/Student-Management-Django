@@ -1,0 +1,15 @@
+*
+!requirements.txt
+!manage.py
+!student_management/
+!student_management/**/*.py
+!students/
+!students/**/*.py
+!deploy/
+!deploy/probe.py
+**/__pycache__/
+**/test*.py
+**/.env*
+**/*.sqlite3*
+**/*.pem
+**/*.key

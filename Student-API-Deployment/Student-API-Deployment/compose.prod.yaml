@@ -1,0 +1,32 @@
+name: student-production
+services:
+  web:
+    build: .
+    image: student-api:${RELEASE_TAG:-current}
+    restart: unless-stopped
+    env_file:
+      - path: .env.prod
+        format: raw
+    environment:
+      APP_ENV: production
+      DB_SSLROOTCERT: /run/certs/rds-ca.pem
+    ports:
+      - "127.0.0.1:8000:8000"
+    volumes:
+      - type: bind
+        source: ./rds-ca.pem
+        target: /run/certs/rds-ca.pem
+        read_only: true
+        bind:
+          create_host_path: false
+    security_opt:
+      - no-new-privileges:true
+    cap_drop: [ALL]
+    read_only: true
+    tmpfs:
+      - /tmp:rw,nosuid,nodev,size=64m
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"

@@ -1,0 +1,32 @@
+name: Student API checks
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: python -m pip install -r requirements-dev.txt
+      - run: python setup_env.py
+      - run: python manage.py makemigrations --check --dry-run
+      - run: python -m pytest -q
+      - name: Build and exercise the practice stack
+        run: |
+          docker compose config --quiet
+          docker compose build web
+          docker compose up -d --wait db
+          docker compose run --rm web python manage.py migrate --noinput
+          docker compose run --rm web python manage.py migrate --check
+          docker compose up -d --wait web
+          python deploy/smoke.py
+      - name: Stop the disposable CI stack
+        if: always()
+        run: docker compose down
