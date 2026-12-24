@@ -101,6 +101,14 @@ The home path `/` can return 404. Start at [the health endpoint](http://127.0.0.
 - The local test suite requires the earlier lesson routes. Run it in the local or practice configuration with an isolated test database. Never point the suite at production.
 - A source checkout may include dotfiles. Keep `.gitignore`, `.dockerignore` and `.github` when copying. Keep `.env`, `.env.prod`, SQLite files and private keys out of Git and image layers.
 
+## API request logs
+
+The `students.api` logger writes one console entry per request under `/api/`.
+It records the HTTP method, Django view name, status code and elapsed milliseconds.
+Responses below 400 use INFO, 4xx use WARNING and 5xx use ERROR.
+These entries omit raw URLs, headers and bodies. Django and web server logs are separate.
+Use `docker compose logs -f web` to follow the logs in Docker.
+
 ## Troubleshooting
 
 | Symptom | First check |

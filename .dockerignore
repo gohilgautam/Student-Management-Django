@@ -1,0 +1,15 @@
+*
+!Student-API-Deployment/Student-API-Deployment/requirements.txt
+!Student-API-Deployment/Student-API-Deployment/manage.py
+!Student-API-Deployment/Student-API-Deployment/student_management/
+!Student-API-Deployment/Student-API-Deployment/student_management/**/*.py
+!Student-API-Deployment/Student-API-Deployment/students/
+!Student-API-Deployment/Student-API-Deployment/students/**/*.py
+!Student-API-Deployment/Student-API-Deployment/deploy/
+!Student-API-Deployment/Student-API-Deployment/deploy/probe.py
+**/__pycache__/
+**/test*.py
+**/.env*
+**/*.sqlite3*
+**/*.pem
+**/*.key
