@@ -1,0 +1,14 @@
+<section class="stats" aria-label="{% if teacher_view %}Assigned students{% else %}All students{% endif %}">
+    <div class="panel stat">
+        <span class="tile">{% include "students/icon.html" with icon="people" %}</span>
+        <div>{% if teacher_view %}Assigned students{% else %}Total students{% endif %}<strong>{{ stats.total }}</strong></div>
+    </div>
+    <div class="panel stat">
+        <span class="tile blue">{% include "students/icon.html" with icon="chart" %}</span>
+        <div>Average marks<strong>{% if stats.total %}{{ stats.average|floatformat:1 }} <small>/ 100</small>{% else %}—{% endif %}</strong></div>
+    </div>
+    <div class="panel stat">
+        <span class="tile green">{% include "students/icon.html" with icon="check" %}</span>
+        <div>Pass rate<strong>{% if stats.total %}{{ stats.rate|floatformat:"-1" }}%{% else %}—{% endif %}</strong></div>
+    </div>
+</section>

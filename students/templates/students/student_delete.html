@@ -1,0 +1,18 @@
+{% extends "students/base.html" %}
+{% block title %}Delete student{% endblock %}
+{% block content %}
+<form method="post" class="panel card narrow">
+    {% csrf_token %}
+    <span class="tile rose">{% include "students/icon.html" with icon="delete" %}</span>
+    <h1>Delete student?</h1>
+    <p>This will permanently delete the following student record.</p>
+    <div class="record">
+        {% include "students/person.html" %}
+        <p>{{ student.course }} · {{ student.marks }}/100 marks</p>
+    </div>
+    <div class="buttons">
+        <a class="btn" href="{{ return_url }}">Cancel</a>
+        <button class="btn destructive">Delete student</button>
+    </div>
+</form>
+{% endblock %}

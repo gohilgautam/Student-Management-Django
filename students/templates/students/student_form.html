@@ -1,0 +1,19 @@
+{% extends "students/base.html" %}
+{% block title %}{{ title }}{% endblock %}
+{% block content %}
+{% url 'student_list' as student_list_url %}
+{% with back_url=return_url|default:student_list_url %}
+<div class="narrow">
+    <a href="{{ back_url }}">← {% if teacher_view %}Gradebook{% else %}All students{% endif %}</a>
+    <form method="post" class="panel card">
+        {% csrf_token %}
+        <h1>{{ title }}</h1>
+        {% include "students/fields.html" %}
+        <div class="buttons">
+            <a class="btn" href="{{ back_url }}">Cancel</a>
+            <button class="btn primary">{% if teacher_view %}Save marks{% else %}Save student{% endif %}</button>
+        </div>
+    </form>
+</div>
+{% endwith %}
+{% endblock %}

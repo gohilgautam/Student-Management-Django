@@ -1,0 +1,91 @@
+<div class="heading" id="student-roster">
+    {% if dashboard_roster %}
+    <h2>{% if teacher_view %}Gradebook{% else %}Students{% endif %}</h2>
+    {% else %}
+    <h1>{% if teacher_view %}Gradebook{% else %}Students{% endif %}</h1>
+    {% endif %}
+    {% if can_add_student %}
+    <a class="btn primary" href="{% url 'add_student' %}{% if dashboard_roster %}{% querystring from_dashboard=1 %}{% endif %}">{% include "students/icon.html" with icon="plus" %} Add student</a>
+    {% endif %}
+</div>
+{% include "students/summary.html" %}
+<section class="panel directory">
+    <form action="{{ roster_url }}" method="get" role="search">
+        <div class="filters">
+            <label class="search">{% include "students/icon.html" with icon="search" %}
+                <input type="search" name="name" value="{{ form.name.value|default_if_none:'' }}" placeholder="Search students by name" aria-label="Search students by name" maxlength="100">
+            </label>
+            <input type="number" name="min_marks" min="0" max="100" placeholder="Min marks" aria-label="Minimum marks" value="{{ form.min_marks.value|default_if_none:'' }}">
+            <input type="number" name="max_marks" min="0" max="100" placeholder="Max marks" aria-label="Maximum marks" value="{{ form.max_marks.value|default_if_none:'' }}">
+            <button class="btn">{% include "students/icon.html" with icon="filter" %} Filter</button>
+            <a href="{{ roster_url }}">Reset</a>
+        </div>
+        {{ form.non_field_errors }}
+        {% for field in form %}{{ field.errors }}{% endfor %}
+    </form>
+    {% if students %}
+    <table>
+        <thead><tr>
+            <th>Student</th><th>ID</th><th>Age</th><th>Course</th><th>Marks</th><th>Result</th>
+            {% if can_edit_student or can_delete_student %}<th>Actions</th>{% endif %}
+        </tr></thead>
+        <tbody>
+        {% for student in students %}
+        <tr>
+            <td>{% include "students/person.html" %}</td>
+            <td data-label="ID">#{{ student.pk|stringformat:"04d" }}</td>
+            <td data-label="Age">{{ student.age }}</td>
+            <td data-label="Course">{{ student.course }}</td>
+            <td data-label="Marks">
+                {% if can_edit_marks %}
+                <form class="marks-editor" method="post" action="{% url 'update_student' student.pk %}{% if dashboard_roster %}{% querystring from_dashboard=1 %}{% elif request.GET %}?{{ request.GET.urlencode }}{% endif %}">
+                    {% csrf_token %}
+                    <input type="number" name="marks" min="0" max="100" step="1" required
+                           value="{{ student.marks }}" aria-label="Marks for {{ student.name }}">
+                    <button class="btn" type="submit" aria-label="Save marks for {{ student.name }}">Save</button>
+                </form>
+                {% else %}
+                <div class="score">
+                    <progress value="{{ student.marks }}" max="100" aria-label="Marks"></progress>
+                    {{ student.marks }}
+                </div>
+                {% endif %}
+            </td>
+            <td data-label="Result">{% include "students/result.html" %}</td>
+            {% if can_edit_student or can_delete_student %}
+            <td data-label="Actions">
+                <div class="actions">
+                    {% if can_edit_student %}
+                    <a class="icon-btn" href="{% url 'update_student' student.pk %}{% if dashboard_roster %}{% querystring from_dashboard=1 %}{% endif %}" aria-label="Edit {{ student.name }}" title="Edit student">{% include "students/icon.html" with icon="edit" %}</a>
+                    {% endif %}
+                    {% if can_delete_student %}
+                    <a class="icon-btn danger" href="{% url 'delete_student' student.pk %}{% if dashboard_roster %}{% querystring from_dashboard=1 %}{% endif %}" aria-label="Delete {{ student.name }}" title="Delete student">{% include "students/icon.html" with icon="delete" %}</a>
+                    {% endif %}
+                </div>
+            </td>
+            {% endif %}
+        </tr>
+        {% endfor %}
+        </tbody>
+    </table>
+    <footer>
+        <span>Showing {{ students.start_index }}–{{ students.end_index }} of {{ students.paginator.count }}</span>
+        {% if students.has_previous %}<a href="{% querystring page=students.previous_page_number %}">Previous</a>{% endif %}
+        {% if students.has_next %}<a href="{% querystring page=students.next_page_number %}">Next</a>{% endif %}
+    </footer>
+    {% else %}
+    <div class="empty">
+        <span class="tile">{% include "students/icon.html" with icon="people" %}</span>
+        {% if stats.total %}
+        <h2>No matching students</h2>
+        <a href="{{ roster_url }}">Clear filters</a>
+        {% elif teacher_view %}
+        <h2>No assigned students</h2>
+        <p>An administrator can assign students to you.</p>
+        {% else %}
+        <h2>No students yet</h2>
+        {% if can_add_student %}<a href="{% url 'add_student' %}{% if dashboard_roster %}{% querystring from_dashboard=1 %}{% endif %}">Add your first student</a>{% endif %}
+        {% endif %}
+    </div>
+    {% endif %}
+</section>

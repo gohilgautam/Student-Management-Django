@@ -1,0 +1,15 @@
+{% extends "students/base.html" %}
+{% block title %}Log in{% endblock %}
+{% block content %}
+<div class="auth panel">
+    <div class="art"><h2>Student management</h2><p>Rollbook</p></div>
+    <form class="card" method="post">
+        <h1>{% block heading %}Welcome back{% endblock %}</h1>
+        {% csrf_token %}
+        {% include "students/fields.html" %}
+        <input type="hidden" name="next" value="{{ next }}">
+        <button class="btn primary">{% block submit %}Log in{% endblock %}</button>
+        <p>{% block other %}New to Rollbook? <a href="{% url 'register' %}">Create an account</a>{% endblock %}</p>
+    </form>
+</div>
+{% endblock %}
