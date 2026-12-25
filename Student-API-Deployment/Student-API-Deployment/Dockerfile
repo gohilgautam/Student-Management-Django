@@ -5,13 +5,13 @@ ENV PYTHONDONTWRITEBYTECODE=1 \
     PIP_DISABLE_PIP_VERSION_CHECK=1 \
     PIP_ROOT_USER_ACTION=ignore
 WORKDIR /app
-COPY requirements.txt ./
+COPY Student-API-Deployment/Student-API-Deployment/requirements.txt ./
 RUN python -m pip install --no-cache-dir -r requirements.txt \
     && useradd --create-home --uid 10001 appuser
-COPY manage.py ./
-COPY student_management/ ./student_management/
-COPY students/ ./students/
-COPY deploy/probe.py ./deploy/probe.py
+COPY Student-API-Deployment/Student-API-Deployment/manage.py ./
+COPY Student-API-Deployment/Student-API-Deployment/student_management/ ./student_management/
+COPY Student-API-Deployment/Student-API-Deployment/students/ ./students/
+COPY Student-API-Deployment/Student-API-Deployment/deploy/probe.py ./deploy/probe.py
 # Use temporary, build-only values. collectstatic does not connect to PostgreSQL.
 RUN APP_ENV=compose DB_NAME=build DB_HOST=localhost DB_USER=build \
     DB_PASSWORD="$(python -c 'import secrets; print(secrets.token_urlsafe(32))')" \
