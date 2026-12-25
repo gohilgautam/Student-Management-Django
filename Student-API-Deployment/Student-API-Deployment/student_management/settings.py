@@ -176,7 +176,32 @@ DEFAULT_FROM_EMAIL = "admin@example.com"
 # Database
 # https://docs.djangoproject.com/en/5.2/ref/settings/#databases
 
-if PRODUCTION:
+if PRODUCTION and os.getenv("DB_ENGINE") == "mysql":
+    DATABASES = {
+        "default": {
+            "ENGINE": "django.db.backends.mysql",
+            "HOST": "127.0.0.1",  # Render container's private tunnel listener
+            "PORT": "3306",
+            "NAME": required_env("DB_NAME"),
+            "USER": required_env("DB_USER"),
+            "PASSWORD": required_env("DB_PASSWORD"),
+            "CONN_MAX_AGE": 60,
+            "CONN_HEALTH_CHECKS": True,
+            "OPTIONS": {
+                "charset": "utf8mb4",
+                "connect_timeout": 10,
+                "init_command": "SET sql_mode='STRICT_TRANS_TABLES'",
+            },
+        }
+    }
+elif PRODUCTION:
+    ssl_mode = os.getenv("DB_SSLMODE") or "verify-full"
+    if ssl_mode not in {"require", "verify-full"}:
+        raise ImproperlyConfigured("DB_SSLMODE must be require or verify-full.")
+    db_options = {"sslmode": ssl_mode}
+    if ssl_mode == "verify-full":
+        db_options["sslrootcert"] = os.getenv("DB_SSLROOTCERT") or "system"
+
     DATABASES = {
         "default": {
             "ENGINE": "django.db.backends.postgresql",
@@ -185,10 +210,7 @@ if PRODUCTION:
             "USER": required_env("DB_USER"),
             "PASSWORD": required_env("DB_PASSWORD"),
             "PORT": os.getenv("DB_PORT") or "5432",
-            "OPTIONS": {
-                "sslmode": "verify-full",
-                "sslrootcert": os.getenv("DB_SSLROOTCERT") or "system",
-            },
+            "OPTIONS": db_options,
         }
     }
 else:

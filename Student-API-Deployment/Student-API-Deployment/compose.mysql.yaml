@@ -1,0 +1,28 @@
+name: student-laptop
+services:
+  mysql:
+    image: mysql:8.4
+    restart: unless-stopped
+    command: ["--bind-address=127.0.0.1", "--mysqlx=OFF"]
+    env_file: .env.mysql.local
+    volumes:
+      - records:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "--host=127.0.0.1", "--silent"]
+      interval: 10s
+      retries: 12
+      timeout: 5s
+  tunnel:
+    image: tailscale/tailscale:stable
+    network_mode: service:mysql
+    restart: unless-stopped
+    depends_on:
+      mysql:
+        condition: service_healthy
+    entrypoint: ["tailscaled"]
+    command: ["--tun=userspace-networking", "--state=/var/lib/tailscale/state", "--socket=/tmp/tailscaled.sock"]
+    volumes:
+      - identity:/var/lib/tailscale
+volumes:
+  records:
+  identity:

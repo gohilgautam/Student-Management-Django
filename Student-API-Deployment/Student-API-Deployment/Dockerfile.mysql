@@ -1,0 +1,19 @@
+FROM tailscale/tailscale:stable AS vpn
+FROM python:3.12-slim
+ENV PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1
+WORKDIR /app
+COPY --from=vpn /usr/local/bin/tailscale* /usr/local/bin/
+COPY requirements.txt ./
+RUN apt-get update && apt-get install -y --no-install-recommends socat build-essential default-libmysqlclient-dev pkg-config ca-certificates \
+    && pip install --no-cache-dir -r requirements.txt mysqlclient==2.2.7 \
+    && rm -rf /var/lib/apt/lists/* && useradd -m appuser
+COPY manage.py ./
+COPY students/ students/
+COPY student_management/ student_management/
+COPY deploy/mysql-start.sh /app/mysql-start.sh
+RUN sed -i 's/\r$//' /app/mysql-start.sh && sh -n /app/mysql-start.sh \
+    && APP_ENV=local DJANGO_SECRET_KEY=build-only JWT_SIGNING_KEY=build-only python manage.py collectstatic --noinput
+ENV APP_ENV=production DB_ENGINE=mysql
+USER appuser
+EXPOSE 8000
+CMD ["sh", "/app/mysql-start.sh"]

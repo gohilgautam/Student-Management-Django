@@ -13,3 +13,5 @@
 **/*.sqlite3*
 **/*.pem
 **/*.key
+
+!deploy/mysql-start.sh
