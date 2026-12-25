@@ -188,10 +188,12 @@ elif PRODUCTION:
         }
     }
 else:
+    DATABASE_PATH = Path(os.getenv("SQLITE_PATH") or BASE_DIR / "db.sqlite3")
+    DATABASE_PATH.parent.mkdir(parents=True, exist_ok=True)
     DATABASES = {
         "default": {
             "ENGINE": "django.db.backends.sqlite3",
-            "NAME": BASE_DIR / "db.sqlite3",
+            "NAME": DATABASE_PATH,
         }
     }
 
