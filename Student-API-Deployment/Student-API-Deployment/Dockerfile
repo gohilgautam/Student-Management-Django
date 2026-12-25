@@ -1,4 +1,4 @@
-# Repository-root build. Keep in sync with Student-API-Deployment/Student-API-Deployment/Dockerfile.
+# Build with the directory containing manage.py as the Docker context.
 FROM python:3.12-slim
 ENV PYTHONDONTWRITEBYTECODE=1 \
     PYTHONUNBUFFERED=1 \
