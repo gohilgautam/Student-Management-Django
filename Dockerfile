@@ -19,4 +19,4 @@ ENV APP_ENV=production
 USER appuser
 EXPOSE 8000
 HEALTHCHECK --interval=20s --timeout=9s --start-period=15s --retries=3 CMD ["python", "deploy/probe.py"]
-CMD ["gunicorn", "student_management.wsgi:application", "--bind", "0.0.0.0:8000", "--workers", "2", "--timeout", "30", "--no-control-socket", "--error-logfile", "-"]
+CMD ["sh", "-c", "export SITE_HOST=$RENDER_EXTERNAL_HOSTNAME && python manage.py migrate --noinput && exec gunicorn student_management.wsgi:application --bind 0.0.0.0:$PORT --workers 2 --timeout 60 --no-control-socket"]
