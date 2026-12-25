@@ -1,0 +1,23 @@
+<svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+{% if icon == "grid" %}
+    <path d="M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z"/>
+{% elif icon == "people" %}
+    <circle cx="9" cy="8" r="4"/><path d="M2 21v-2a5 5 0 0 1 5-5h4a5 5 0 0 1 5 5v2M16 4a4 4 0 0 1 0 8m2 3q4 1 4 6"/>
+{% elif icon == "logout" %}
+    <path d="M10 3H4v18h6m-1-9h13m-5-5 5 5-5 5"/>
+{% elif icon == "plus" %}
+    <path d="M12 5v14M5 12h14"/>
+{% elif icon == "chart" %}
+    <path d="M4 3v18h17M9 16v-5m5 5V5m5 11V9"/>
+{% elif icon == "check" %}
+    <circle cx="12" cy="12" r="9"/><path d="m8 12 3 3 5-6"/>
+{% elif icon == "search" %}
+    <circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/>
+{% elif icon == "filter" %}
+    <path d="M3 7h4m4 0h10M3 17h10m4 0h4"/><circle cx="9" cy="7" r="2"/><circle cx="15" cy="17" r="2"/>
+{% elif icon == "edit" %}
+    <path d="m4 16 13-13q1-1 2 0l2 2q1 1 0 2L8 20l-5 1zM15 5l4 4"/>
+{% elif icon == "delete" %}
+    <path d="M3 6h18M9 6V3h6v3M5 6l1 15h12l1-15M10 10v7m4-7v7"/>
+{% endif %}
+</svg>

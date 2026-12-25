@@ -1,0 +1,52 @@
+{% extends "students/base.html" %}
+{% block content %}
+<div class="heading">
+    <h1>Dashboard</h1>
+</div>
+
+{% if account_form %}
+<details class="panel card dashboard-section"{% if account_form.is_bound %} open{% endif %}>
+    <summary>Add teacher or principal</summary>
+    <form method="post" class="account-form">
+        {% csrf_token %}
+        {% include "students/fields.html" with form=account_form %}
+        <div class="buttons">
+            <button class="btn primary" type="submit">Create account</button>
+        </div>
+    </form>
+</details>
+{% endif %}
+
+{% if can_manage_students %}
+{% include "students/student_roster.html" %}
+<section class="panel card dashboard-section">
+    <h2>Marks distribution</h2>
+    {% for range, count in distribution %}
+    <div class="range">
+        <span>{{ range }}</span>
+        <progress aria-label="{{ range }} marks" value="{{ count }}" max="{{ stats.total|default:1 }}"></progress>
+        <span>{{ count }}</span>
+    </div>
+    {% endfor %}
+</section>
+{% elif role == 'Student' %}
+<section class="panel card">
+    <h2>My Profile</h2>
+    {% if student %}
+    <div class="record">
+        {% include "students/person.html" %}
+        <p>Student #{{ student.pk }} &middot; Age {{ student.age }}</p>
+        <p>Registration code <strong>{{ student.registration_code }}</strong></p>
+        <p>{{ student.course }} &middot; {{ student.marks }}/100 marks</p>
+        <p>{% include "students/result.html" %}</p>
+    </div>
+    {% else %}
+    <p>Ask an administrator to link your login to your student record.</p>
+    {% endif %}
+</section>
+{% else %}
+<section class="panel card">
+    <p>Ask an administrator for permission to view student records.</p>
+</section>
+{% endif %}
+{% endblock %}

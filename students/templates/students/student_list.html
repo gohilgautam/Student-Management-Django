@@ -1,0 +1,5 @@
+{% extends "students/base.html" %}
+{% block title %}{% if teacher_view %}Gradebook{% else %}Students{% endif %}{% endblock %}
+{% block content %}
+{% include "students/student_roster.html" %}
+{% endblock %}
