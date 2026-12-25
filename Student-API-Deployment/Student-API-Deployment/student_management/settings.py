@@ -7,7 +7,8 @@ from django.core.exceptions import ImproperlyConfigured
 
 BASE_DIR = Path(__file__).resolve().parent.parent
 
-if os.getenv("APP_ENV") != "production":
+ON_VERCEL = os.getenv("VERCEL") == "1" or os.getenv("VERCEL_CONTAINER") == "1"
+if not ON_VERCEL and os.getenv("APP_ENV") != "production":
     load_dotenv(BASE_DIR / ".env")
 
 
@@ -18,16 +19,23 @@ def required_env(name):
     return value
 
 
-PRODUCTION = os.getenv("APP_ENV") == "production"
+PRODUCTION = ON_VERCEL or os.getenv("APP_ENV") == "production"
 SECRET_KEY = required_env("DJANGO_SECRET_KEY")
 DEBUG = not PRODUCTION
 ALLOWED_HOSTS = []
 
 if PRODUCTION:
-    hostname = os.getenv("RENDER_EXTERNAL_HOSTNAME") or "student-management-django.onrender.com"
     ALLOWED_HOSTS = [
-        host.strip() for host in os.getenv("ALLOWED_HOSTS", hostname).split(",") if host.strip()
+        host.strip() for host in os.getenv("ALLOWED_HOSTS", "").split(",") if host.strip()
     ]
+    if ON_VERCEL:
+        for name in ("VERCEL_URL", "VERCEL_PROJECT_PRODUCTION_URL", "VERCEL_BRANCH_URL"):
+            host = os.getenv(name)
+            if host and host not in ALLOWED_HOSTS:
+                ALLOWED_HOSTS.append(host)
+        SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")
+    else:
+        ALLOWED_HOSTS = ALLOWED_HOSTS or [required_env("SITE_HOST")]
     SESSION_COOKIE_SECURE = True
     CSRF_COOKIE_SECURE = True
 
@@ -76,13 +84,14 @@ INSTALLED_APPS = [
 
 MIDDLEWARE = [
     'django.middleware.security.SecurityMiddleware',
+    'whitenoise.middleware.WhiteNoiseMiddleware',
+    'students.middleware.api_request_logging',
     'django.contrib.sessions.middleware.SessionMiddleware',
     'django.middleware.common.CommonMiddleware',
     'django.middleware.csrf.CsrfViewMiddleware',
     'django.contrib.auth.middleware.AuthenticationMiddleware',
     'django.contrib.messages.middleware.MessageMiddleware',
     'django.middleware.clickjacking.XFrameOptionsMiddleware',
-    "whitenoise.middleware.WhiteNoiseMiddleware",
 ]
 
 ROOT_URLCONF = 'student_management.urls'
@@ -136,7 +145,13 @@ SIMPLE_JWT = {
 
 STORAGES = {
     "default": {"BACKEND": "django.core.files.storage.FileSystemStorage"},
-    "staticfiles": {"BACKEND": "whitenoise.storage.CompressedManifestStaticFilesStorage"},
+    "staticfiles": {
+        "BACKEND": (
+            "whitenoise.storage.CompressedManifestStaticFilesStorage"
+            if PRODUCTION or os.getenv("APP_ENV") == "compose"
+            else "django.contrib.staticfiles.storage.StaticFilesStorage"
+        )
+    },
 }
 
 WSGI_APPLICATION = 'student_management.wsgi.application'
@@ -150,11 +165,11 @@ DEFAULT_FROM_EMAIL = "admin@example.com"
 
 # Database
 
-if PRODUCTION and os.getenv("DB_ENGINE") == "mysql":
+if ON_VERCEL or (PRODUCTION and os.getenv("DB_ENGINE") == "mysql"):
     DATABASES = {
         "default": {
             "ENGINE": "django.db.backends.mysql",
-            "HOST": "127.0.0.1",  # Render container's private tunnel listener
+            "HOST": "127.0.0.1",  # Private tunnel inside this instance
             "PORT": "3306",
             "NAME": required_env("DB_NAME"),
             "USER": required_env("DB_USER"),
@@ -218,7 +233,7 @@ AUTH_PASSWORD_VALIDATORS = [
 
 TIME_ZONE = 'UTC'
 
-STATIC_URL = 'static/'
+STATIC_URL = '/static/'
 STATIC_ROOT = BASE_DIR / 'staticfiles'
 
 DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'

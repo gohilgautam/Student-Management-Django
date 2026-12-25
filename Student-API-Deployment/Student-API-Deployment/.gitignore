@@ -13,3 +13,4 @@ media/
 *.pem
 *.key
 *.log
+.vercel/

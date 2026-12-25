@@ -14,4 +14,4 @@
 **/*.pem
 **/*.key
 
-!deploy/mysql-start.sh
+!deploy/vercel-start.sh

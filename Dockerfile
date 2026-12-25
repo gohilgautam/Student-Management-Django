@@ -1,9 +1,6 @@
 # Repository-root build. Keep in sync with Student-API-Deployment/Student-API-Deployment/Dockerfile.
 FROM python:3.12-slim
-ENV PYTHONDONTWRITEBYTECODE=1 \
-    PYTHONUNBUFFERED=1 \
-    PIP_DISABLE_PIP_VERSION_CHECK=1 \
-    PIP_ROOT_USER_ACTION=ignore
+ENV PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1 PIP_DISABLE_PIP_VERSION_CHECK=1
 WORKDIR /app
 COPY Student-API-Deployment/Student-API-Deployment/requirements.txt ./
 RUN python -m pip install --no-cache-dir -r requirements.txt \
@@ -22,4 +19,4 @@ ENV APP_ENV=production
 USER appuser
 EXPOSE 8000
 HEALTHCHECK --interval=20s --timeout=9s --start-period=15s --retries=3 CMD ["python", "deploy/probe.py"]
-CMD ["sh", "-c", "export SITE_HOST=$RENDER_EXTERNAL_HOSTNAME && python manage.py migrate --noinput && exec gunicorn student_management.wsgi:application --bind 0.0.0.0:$PORT --workers 2 --timeout 60 --no-control-socket"]
+CMD ["gunicorn", "student_management.wsgi:application", "--bind", "0.0.0.0:8000", "--workers", "2", "--timeout", "30", "--no-control-socket", "--error-logfile", "-"]

@@ -3,6 +3,7 @@ from django.contrib import admin
 from django.db import DatabaseError, connection
 from django.http import JsonResponse
 from django.urls import include, path
+from django.views.generic import RedirectView
 from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_safe
 
@@ -26,6 +27,9 @@ urlpatterns = [
     path("api/v1/auth/", include("students.jwt_urls")),
     path("api/v1/", include("students.permission_urls")),
 ]
+
+if settings.ON_VERCEL:
+    urlpatterns.append(path("", RedirectView.as_view(url="/admin/login/", permanent=False)))
 
 # Retain earlier lessons and their test cases locally.
 if not settings.PRODUCTION:
