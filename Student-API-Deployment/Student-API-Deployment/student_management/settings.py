@@ -119,7 +119,7 @@ REST_FRAMEWORK = {
         "rest_framework.permissions.IsAuthenticated",
     ],
     "DEFAULT_AUTHENTICATION_CLASSES": [
-        "students.services.BearerAuthentication",
+        "rest_framework_simplejwt.authentication.JWTAuthentication",
         "rest_framework.authentication.SessionAuthentication",
         "rest_framework.authentication.BasicAuthentication",
     ],
@@ -180,10 +180,10 @@ if PRODUCTION:
     DATABASES = {
         "default": {
             "ENGINE": "django.db.backends.postgresql",
-            "HOST": Gautam,
-            "NAME": Student_Management,
-            "USER":postgres,
-            "PASSWORD": Gautam12,
+            "HOST": required_env("DB_HOST"),
+            "NAME": required_env("DB_NAME"),
+            "USER": required_env("DB_USER"),
+            "PASSWORD": required_env("DB_PASSWORD"),
             "PORT": os.getenv("DB_PORT") or "5432",
             "OPTIONS": {
                 "sslmode": "verify-full",
